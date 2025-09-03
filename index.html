@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EmocionAR – Explora, entiende y gestiona tus emociones</title>
+  <meta name="description" content="Explora, entiende y gestiona tus emociones con herramientas interactivas: test, diario emocional, recursos y más." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --text: #1b1f2a;
+      --muted: #5f6b7a;
+      --primary: #6c63ff;
+      --primary-600: #5952ff;
+      --ring: rgba(108, 99, 255, 0.25);
+      --shadow: 0 10px 30px rgba(23,23,23,.08);
+      --radius: 18px;
+      --transition: all .25s ease;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --card: #161a22;
+      --text: #ebeff7;
+      --muted: #aab3c5;
+      --primary: #8f88ff;
+      --primary-600: #7a73ff;
+      --ring: rgba(143, 136, 255, 0.25);
+      --shadow: 0 12px 32px rgba(0,0,0,.45);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: 'Nunito', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .container { width: min(1100px, 92vw); margin-inline: auto; }
+    header {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(120%) blur(8px);
+      background: color-mix(in oklab, var(--bg), transparent 8%);
+      border-bottom: 1px solid color-mix(in oklab, var(--text), transparent 92%);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .logo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #ffd86b, #ffc43a); box-shadow: var(--shadow); font-size: 24px; }
+    .brand h1 { font-size: 18px; margin: 0; letter-spacing: .3px; }
+    nav ul { list-style: none; display: flex; gap: 14px; padding: 0; margin: 0; flex-wrap: wrap; }
+    nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 999px; transition: var(--transition); }
+    nav a:hover, nav a:focus { color: var(--text); background: color-mix(in oklab, var(--primary), transparent 85%); outline: none; }
+
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn, button, input[type="submit"] {
+      appearance: none; border: none; background: var(--primary); color: white; padding: 10px 14px; border-radius: 999px; cursor: pointer; transition: var(--transition); box-shadow: 0 6px 18px var(--ring);
+      font-weight: 700; letter-spacing: .2px; font-size: 15px;
+    }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid color-mix(in oklab, var(--text), transparent 82%); box-shadow: none; }
+    .btn:hover { transform: translateY(-1px); background: var(--primary-600); }
+
+    .toggle { background: var(--card); color: var(--text); border: 1px solid color-mix(in oklab, var(--text), transparent 85%); box-shadow: var(--shadow); }
+    select { background: var(--card); color: var(--text); border: 1px solid color-mix(in oklab, var(--text), transparent 85%); padding: 8px 12px; border-radius: 12px; box-shadow: var(--shadow); }
+
+    /* HERO */
+    .hero { position: relative; overflow: clip; }
+    .hero .inner { display: grid; grid-template-columns: 1.1fr .9fr; gap: 26px; align-items: center; padding: 54px 0; }
+    .hero h2 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 10px; line-height: 1.15; }
+    .hero p { margin: 0 0 20px; color: var(--muted); font-size: 17px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .art {
+      height: 100%; min-height: 280px; border-radius: var(--radius);
+      background: linear-gradient(120deg, #ffe8a3, #ffd4c7, #e1f6ff, #e6ffe4);
+      background-size: 200% 200%; animation: bgmove 10s ease-in-out infinite; box-shadow: var(--shadow);
+      position: relative;
+    }
+    @keyframes bgmove { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .blob { position: absolute; width: 120px; height: 120px; border-radius: 50%; filter: blur(18px); opacity: .55; }
+    .b1 { background:#ffd86b; top: 16px; left: 16px; }
+    .b2 { background:#ff8a7a; bottom: 20px; right: 24px; width: 160px; height: 160px; }
+    .b3 { background:#79e2ff; bottom: 10%; left: 20%; width: 90px; height: 90px; }
+
+    section { padding: 60px 0; }
+    h3 { margin: 0 0 14px; font-size: 26px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+
+    .card { background: var(--card); border: 1px solid color-mix(in oklab, var(--text), transparent 90%); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+
+    /* EMOCIONES */
+    .wheel { display: grid; place-items: center; position: relative; width: 380px; height: 380px; margin: 0 auto; }
+    .wheel .center { width: 120px; height: 120px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; background: var(--card); border: 3px dashed color-mix(in oklab, var(--text), transparent 70%); }
+    .emotion { position: absolute; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: #111; font-weight: 800; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow); border: 2px solid rgba(0,0,0,.05); }
+    .emotion:hover { transform: translateY(-4px) scale(1.03); }
+    .e-alegria  { background: #ffe26a; left: 50%; transform: translateX(-50%); top: -6px; }
+    .e-tristeza { background: #7fb7ff; left: -6px; top: 50%; transform: translateY(-50%); }
+    .e-ira      { background: #ff6b6b; right: -6px; top: 50%; transform: translateY(-50%); }
+    .e-miedo    { background: #c7ccd4; left: 50%; transform: translateX(-50%); bottom: -6px; }
+    .e-sorpresa { background: #ffb673; left: 28px; top: 28px; }
+    .e-asco     { background: #7ee081; right: 28px; bottom: 28px; }
+    .emotion small { font-weight: 800; font-size: 12px; opacity: .85; }
+    .emotion-desc { margin-top: 20px; }
+
+    /* GRID helpers */
+    .grid { display: grid; gap: 18px; }
+    .g-2 { grid-template-columns: repeat(2, 1fr); }
+    .g-3 { grid-template-columns: repeat(3, 1fr); }
+    .g-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 900px){ .hero .inner { grid-template-columns: 1fr; } .g-3, .g-4 { grid-template-columns: 1fr; } .wheel { width: 320px; height: 320px; } .emotion { width: 84px; height: 84px; } }
+
+    /* BLOG CARDS */
+    .post { display: flex; flex-direction: column; gap: 8px; }
+    .post h4 { margin: 6px 0 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: color-mix(in oklab, var(--primary), transparent 85%); font-size: 12px; margin-right: 6px; }
+
+    /* CHATBOT */
+    .chatbot { position: fixed; bottom: 18px; right: 18px; z-index: 60; }
+    .chat-window { width: 320px; height: 420px; display: none; flex-direction: column; background: var(--card); border: 1px solid color-mix(in oklab, var(--text), transparent 85%); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+    .chat-header { padding: 10px 12px; background: var(--primary); color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .chat-log { padding: 10px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .bubble { padding: 10px 12px; border-radius: 14px; max-width: 80%; box-shadow: var(--shadow); }
+    .user { align-self: flex-end; background: color-mix(in oklab, var(--primary), transparent 70%); }
+    .bot { align-self: flex-start; background: color-mix(in oklab, var(--primary), transparent 88%); }
+    .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid color-mix(in oklab, var(--text), transparent 88%); }
+    .chat-input input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--text), transparent 85%); background: var(--bg); color: var(--text); }
+    .chat-toggle { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; box-shadow: var(--shadow); }
+
+    /* FORMS */
+    .field { display: grid; gap: 6px; }
+    label { font-weight: 800; }
+    input, textarea, select { font-family: inherit; }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* FOOTER */
+    footer { padding: 40px 0 80px; border-top: 1px solid color-mix(in oklab, var(--text), transparent 90%); }
+
+    /* Accessibility helpers */
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <header aria-label="Encabezado principal">
+    <div class="container nav">
+      <a href="#inicio" class="brand" aria-label="Ir al inicio">
+        <div class="logo" aria-hidden="true">🙂</div>
+        <h1 id="siteName">EmocionAR</h1>
+      </a>
+      <nav aria-label="Navegación principal">
+        <ul>
+          <li><a href="#inicio" data-i18n="nav.home">Inicio</a></li>
+          <li><a href="#emociones" data-i18n="nav.emotions">Emociones</a></li>
+          <li><a href="#test" data-i18n="nav.test">Test</a></li>
+          <li><a href="#recursos" data-i18n="nav.resources">Recursos</a></li>
+          <li><a href="#blog" data-i18n="nav.blog">Blog</a></li>
+          <li><a href="#diario" data-i18n="nav.diary">Mi Emocionómetro</a></li>
+          <li><a href="#contacto" data-i18n="nav.contact">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="controls" aria-label="Controles de accesibilidad">
+        <select id="lang" title="Idioma">
+          <option value="es">ES</option>
+          <option value="en">EN</option>
+        </select>
+        <button class="btn toggle" id="darkToggle" aria-pressed="false" data-i18n="a11y.dark">Modo oscuro</button>
+        <button class="btn toggle" id="textToggle" aria-pressed="false" data-i18n="a11y.text">Texto grande</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="inicio" class="hero">
+    <div class="container inner">
+      <div>
+        <h2 data-i18n="hero.title">Explora, entiende y gestiona tus emociones</h2>
+        <p class="sub" data-i18n="hero.lead">Herramientas interactivas para cultivar tu bienestar emocional.</p>
+        <div class="cta">
+          <a class="btn" href="#test" data-i18n="hero.cta1">Comienza ahora</a>
+          <a class="btn ghost" href="#emociones" data-i18n="hero.cta2">Explorar emociones</a>
+        </div>
+      </div>
+      <div class="art" role="img" aria-label="Fondo abstracto y relajante">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+      </div>
+    </div>
+  </main>
+
+  <section id="emociones">
+    <div class="container">
+      <h3 data-i18n="emo.title">Emociones básicas</h3>
+      <p class="sub" data-i18n="emo.lead">Toca una emoción para conocer ejemplos y sugerencias.</p>
+
+      <div class="grid g-2">
+        <div class="card">
+          <div class="wheel" aria-label="Rueda de emociones">
+            <div class="center" id="selectedEmotion">🙂 <br/> <small data-i18n="emo.center">Elige una</small></div>
+            <button class="emotion e-alegria" data-emotion="Alegría" aria-label="Alegría"><small>Alegría</small></button>
+            <button class="emotion e-tristeza" data-emotion="Tristeza" aria-label="Tristeza"><small>Tristeza</small></button>
+            <button class="emotion e-ira" data-emotion="Ira" aria-label="Ira"><small>Ira</small></button>
+            <button class="emotion e-miedo" data-emotion="Miedo" aria-label="Miedo"><small>Miedo</small></button>
+            <button class="emotion e-sorpresa" data-emotion="Sorpresa" aria-label="Sorpresa"><small>Sorpresa</small></button>
+            <button class="emotion e-asco" data-emotion="Asco" aria-label="Asco"><small>Asco</small></button>
+          </div>
+          <div class="emotion-desc" id="emotionDesc"></div>
+        </div>
+
+        <div class="card">
+          <h4 data-i18n="emo.colors">Colores y significados</h4>
+          <ul>
+            <li><strong>Alegría:</strong> Amarillo</li>
+            <li><strong>Tristeza:</strong> Azul</li>
+            <li><strong>Ira:</strong> Rojo</li>
+            <li><strong>Miedo:</strong> Gris</li>
+            <li><strong>Sorpresa:</strong> Naranja</li>
+            <li><strong>Asco:</strong> Verde</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="container">
+      <h3 data-i18n="test.title">Test de emociones</h3>
+      <p class="sub" data-i18n="test.lead">Selecciona cómo te has sentido últimamente. Obtendrás un resumen visual.</p>
+
+      <div class="grid g-2">
+        <form id="testForm" class="card" aria-labelledby="testTitle">
+          <div class="grid g-2">
+            <div class="field">
+              <label data-i18n="test.q1">He sentido alegría con frecuencia</label>
+              <select name="Alegría">
+                <option value="0">Nunca</option>
+                <option value="1">Poco</option>
+                <option value="2">A veces</option>
+                <option value="3">A menudo</option>
+                <option value="4">Mucho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="test.q2">He sentido tristeza</label>
+              <select name="Tristeza">
+                <option value="0">Nunca</option>
+                <option value="1">Poco</option>
+                <option value="2">A veces</option>
+                <option value="3">A menudo</option>
+                <option value="4">Mucho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="test.q3">He sentido ira</label>
+              <select name="Ira">
+                <option value="0">Nunca</option>
+                <option value="1">Poco</option>
+                <option value="2">A veces</option>
+                <option value="3">A menudo</option>
+                <option value="4">Mucho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="test.q4">He sentido miedo o preocupación</label>
+              <select name="Miedo">
+                <option value="0">Nunca</option>
+                <option value="1">Poco</option>
+                <option value="2">A veces</option>
+                <option value="3">A menudo</option>
+                <option value="4">Mucho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="test.q5">Me han sorprendido cosas</label>
+              <select name="Sorpresa">
+                <option value="0">Nunca</option>
+                <option value="1">Poco</option>
+                <option value="2">A veces</option>
+                <option value="3">A menudo</option>
+                <option value="4">Mucho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="test.q6">He sentido asco o rechazo</label>
+              <select name="Asco">
+                <option value="0">Nunca</option>
+                <option value="1">Poco</option>
+                <option value="2">A veces</option>
+                <option value="3">A menudo</option>
+                <option value="4">Mucho</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="test.note">Nota opcional</label>
+            <textarea name="nota" placeholder="Escribe algo que quieras recordar"></textarea>
+          </div>
+          <div class="cta">
+            <button type="submit" class="btn" data-i18n="test.submit">Ver resultados</button>
+          </div>
+        </form>
+        <div class="card">
+          <canvas id="testChart" height="220" aria-label="Resultados del test" role="img"></canvas>
+          <div id="testSummary" class="muted" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos">
+    <div class="container">
+      <h3 data-i18n="res.title">Recursos</h3>
+      <p class="sub" data-i18n="res.lead">Artículos, videos y libros recomendados para gestionar tus emociones.</p>
+      <div class="grid g-3">
+        <div class="card">
+          <h4>Mindfulness básico</h4>
+          <p class="muted">Guía práctica para empezar a meditar 5 minutos al día.</p>
+          <a href="#" class="btn ghost">Leer</a>
+        </div>
+        <div class="card">
+          <h4>Respiración 4-7-8</h4>
+          <p class="muted">Ejercicio de respiración para calmar la ansiedad.</p>
+          <a href="#" class="btn ghost">Ver video</a>
+        </div>
+        <div class="card">
+          <h4>Inteligencia emocional</h4>
+          <p class="muted">Libro recomendado para comprender y regular emociones.</p>
+          <a href="#" class="btn ghost">Ver libro</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="blog">
+    <div class="container">
+      <h3 data-i18n="blog.title">Blog</h3>
+      <div class="grid g-2" style="align-items:center;">
+        <input id="postSearch" placeholder="Buscar por emoción o tema" style="padding:10px 12px;border-radius:12px;border:1px solid #ccc;background:var(--card);color:var(--text)" />
+        <div></div>
+      </div>
+      <div class="grid g-3" id="posts">
+        <article class="card post" data-tags="ansiedad miedo">
+          <div class="tag">Ansiedad</div>
+          <h4>Cómo lidiar con la ansiedad</h4>
+          <p class="muted">Técnicas sencillas para momentos difíciles.</p>
+        </article>
+        <article class="card post" data-tags="empatía alegria relaciones">
+          <div class="tag">Empatía</div>
+          <h4>La importancia de la empatía</h4>
+          <p class="muted">Comprender al otro mejora nuestros vínculos.</p>
+        </article>
+        <article class="card post" data-tags="autoconciencia tristeza alegria">
+          <div class="tag">Autoconciencia</div>
+          <h4>Identificar tus emociones</h4>
+          <p class="muted">Pasos prácticos para nombrar lo que sientes.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="diario">
+    <div class="container">
+      <h3 data-i18n="diary.title">Mi Diario Emocional</h3>
+      <p class="sub" data-i18n="diary.lead">Registra cómo te sientes, guarda notas y observa tus tendencias.</p>
+
+      <div class="grid g-2">
+        <form id="diarioForm" class="card">
+          <div class="grid g-2">
+            <div class="field">
+              <label data-i18n="diary.how">¿Cómo te sientes hoy?</label>
+              <select id="emotionSelect" multiple size="6" aria-label="Selecciona una o más emociones">
+                <option value="Alegría">Alegría</option>
+                <option value="Tristeza">Tristeza</option>
+                <option value="Ira">Ira</option>
+                <option value="Miedo">Miedo</option>
+                <option value="Sorpresa">Sorpresa</option>
+                <option value="Asco">Asco</option>
+                <option value="Calma">Calma</option>
+                <option value="Estrés">Estrés</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="diary.intensity">Intensidad</label>
+              <input type="range" id="intensity" min="1" max="10" value="5" />
+              <small class="muted" id="intensityLabel">5/10</small>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="diary.note">Nota opcional</label>
+            <textarea id="note" placeholder="¿Qué pasó hoy?"></textarea>
+          </div>
+          <div class="grid g-2">
+            <div class="field">
+              <label data-i18n="diary.sound">Música/sonidos relajantes</label>
+              <input type="file" id="audioFile" accept="audio/*" />
+              <div class="cta" style="margin-top:8px">
+                <button type="button" class="btn ghost" id="playAudio" data-i18n="diary.play">Reproducir</button>
+                <button type="button" class="btn ghost" id="pauseAudio" data-i18n="diary.pause">Pausar</button>
+              </div>
+              <audio id="player" loop></audio>
+            </div>
+            <div class="field">
+              <label data-i18n="diary.tags">Etiquetas personalizadas (separa por coma)</label>
+              <input id="customTags" placeholder="nervios, preocupación"/>
+            </div>
+          </div>
+          <div class="cta">
+            <button class="btn" id="saveEntry" type="button" data-i18n="diary.save">Guardar emoción</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h4 data-i18n="diary.summary">Resumen visual</h4>
+          <canvas id="pieEmo" height="200"></canvas>
+          <div id="tagCloud" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-top:18px">
+        <div class="card">
+          <h4 data-i18n="diary.trends">Tendencias en el tiempo</h4>
+          <canvas id="lineEmo" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h4 data-i18n="diary.history">Historial</h4>
+          <div class="grid" id="history"></div>
+          <div class="cta" style="margin-top:10px">
+            <button class="btn ghost" id="viewWeekly" data-i18n="diary.week">Semanal</button>
+            <button class="btn ghost" id="viewMonthly" data-i18n="diary.month">Mensual</button>
+            <button class="btn ghost" id="clearAll" data-i18n="diary.clear">Borrar todo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto">
+    <div class="container">
+      <h3 data-i18n="contact.title">Contacto</h3>
+      <div class="grid g-2">
+        <form class="card">
+          <div class="field">
+            <label>Nombre</label>
+            <input placeholder="Tu nombre"/>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" placeholder="tucorreo@ejemplo.com"/>
+          </div>
+          <div class="field">
+            <label>Mensaje</label>
+            <textarea placeholder="¿Cómo podemos ayudarte?"></textarea>
+          </div>
+          <button class="btn" type="button">Enviar</button>
+        </form>
+        <div class="card">
+          <h4 data-i18n="contact.news">Suscríbete al boletín</h4>
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" placeholder="tucorreo@ejemplo.com"/>
+          </div>
+          <button class="btn" type="button">Suscribirme</button>
+          <p class="muted" style="margin-top:10px">Al suscribirte aceptas <a href="#">Términos</a> y <a href="#">Privacidad</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container grid g-3">
+      <div>
+        <strong>EmocionAR</strong>
+        <p class="muted">© <span id="year"></span> – Hecho con calma.</p>
+      </div>
+      <div>
+        <h4>Enlaces</h4>
+        <ul>
+          <li><a href="#">Privacidad</a></li>
+          <li><a href="#">Términos y condiciones</a></li>
+          <li><a href="#">Redes sociales</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="footer.a11y">Accesibilidad</h4>
+        <p class="muted" data-i18n="footer.text">Esta web incluye controles de idioma, tema y tamaño de texto.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CHATBOT / ASISTENTE 24/7 -->
+  <div class="chatbot" aria-live="polite">
+    <div class="chat-window" id="chatWindow" role="dialog" aria-label="Asistente emocional">
+      <div class="chat-header">
+        <strong>Asistente</strong>
+        <button class="btn ghost" id="chatClose" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-input">
+        <input id="chatInput" placeholder="Escribe tu pregunta…" />
+        <button class="btn" id="chatSend" aria-label="Enviar">➤</button>
+      </div>
+    </div>
+    <button class="btn chat-toggle" id="chatToggle" aria-expanded="false" aria-controls="chatWindow">💬</button>
+  </div>
+
+  <script>
+    // i18n strings (ES/EN)
+    const STR = {
+      es: {
+        'nav.home':'Inicio','nav.emotions':'Emociones','nav.resources':'Recursos','nav.test':'Test','nav.blog':'Blog','nav.contact':'Contacto','nav.diary':'Mi Emocionómetro',
+        'a11y.dark':'Modo oscuro','a11y.text':'Texto grande',
+        'hero.title':'Explora, entiende y gestiona tus emociones','hero.lead':'Herramientas interactivas para cultivar tu bienestar emocional.','hero.cta1':'Comienza ahora','hero.cta2':'Explorar emociones',
+        'emo.title':'Emociones básicas','emo.lead':'Toca una emoción para conocer ejemplos y sugerencias.','emo.center':'Elige una','emo.colors':'Colores y significados',
+        'test.title':'Test de emociones','test.lead':'Selecciona cómo te has sentido últimamente. Obtendrás un resumen visual.','test.q1':'He sentido alegría con frecuencia','test.q2':'He sentido tristeza','test.q3':'He sentido ira','test.q4':'He sentido miedo o preocupación','test.q5':'Me han sorprendido cosas','test.q6':'He sentido asco o rechazo','test.note':'Nota opcional','test.submit':'Ver resultados',
+        'res.title':'Recursos','res.lead':'Artículos, videos y libros recomendados para gestionar tus emociones.',
+        'blog.title':'Blog',
+        'diary.title':'Mi Diario Emocional','diary.lead':'Registra cómo te sientes, guarda notas y observa tus tendencias.','diary.how':'¿Cómo te sientes hoy?','diary.intensity':'Intensidad','diary.note':'Nota opcional','diary.sound':'Música/sonidos relajantes','diary.play':'Reproducir','diary.pause':'Pausar','diary.tags':'Etiquetas personalizadas (separa por coma)','diary.save':'Guardar emoción','diary.summary':'Resumen visual','diary.trends':'Tendencias en el tiempo','diary.history':'Historial','diary.week':'Semanal','diary.month':'Mensual','diary.clear':'Borrar todo',
+        'contact.title':'Contacto','contact.news':'Suscríbete al boletín',
+        'footer.a11y':'Accesibilidad','footer.text':'Esta web incluye controles de idioma, tema y tamaño de texto.'
+      },
+      en: {
+        'nav.home':'Home','nav.emotions':'Emotions','nav.resources':'Resources','nav.test':'Test','nav.blog':'Blog','nav.contact':'Contact','nav.diary':'My Emotion Meter',
+        'a11y.dark':'Dark mode','a11y.text':'Large text',
+        'hero.title':'Explore, understand and manage your emotions','hero.lead':'Interactive tools to cultivate your emotional wellbeing.','hero.cta1':'Start now','hero.cta2':'Explore emotions',
+        'emo.title':'Basic emotions','emo.lead':'Tap an emotion to see examples and tips.','emo.center':'Pick one','emo.colors':'Colors & meanings',
+        'test.title':'Emotion test','test.lead':'Select how you have felt lately. You will get a visual summary.','test.q1':'I often felt joy','test.q2':'I felt sadness','test.q3':'I felt anger','test.q4':'I felt fear or worry','test.q5':'I was surprised','test.q6':'I felt disgust or rejection','test.note':'Optional note','test.submit':'See results',
+        'res.title':'Resources','res.lead':'Articles, videos and books to manage your emotions.',
+        'blog.title':'Blog',
+        'diary.title':'My Emotional Journal','diary.lead':'Log how you feel, save notes and watch trends.','diary.how':'How do you feel today?','diary.intensity':'Intensity','diary.note':'Optional note','diary.sound':'Music/relaxing sounds','diary.play':'Play','diary.pause':'Pause','diary.tags':'Custom tags (comma separated)','diary.save':'Save emotion','diary.summary':'Visual summary','diary.trends':'Trends over time','diary.history':'History','diary.week':'Weekly','diary.month':'Monthly','diary.clear':'Clear all',
+        'contact.title':'Contact','contact.news':'Subscribe to the newsletter',
+        'footer.a11y':'Accessibility','footer.text':'This site includes language, theme and text size controls.'
+      }
+    };
+
+    const $ = (sel, parent=document) => parent.querySelector(sel);
+    const $$ = (sel, parent=document) => [...parent.querySelectorAll(sel)];
+
+    // Accessibility controls
+    const root = document.documentElement;
+    const darkToggle = $('#darkToggle');
+    const textToggle = $('#textToggle');
+    const langSel = $('#lang');
+    const yearEl = $('#year');
+    yearEl.textContent = new Date().getFullYear();
+
+    const applyLang = (lang) => {
+      $$('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = STR[lang][key] || el.textContent;
+      });
+      document.title = lang === 'es' ? 'EmocionAR – Explora, entiende y gestiona tus emociones' : 'EmocionAR – Explore, understand and manage your emotions';
+    };
+
+    const savedTheme = localStorage.getItem('theme');
+    const savedText = localStorage.getItem('bigText') === '1';
+    const savedLang = localStorage.getItem('lang') || 'es';
+    if(savedTheme==='dark'){ root.setAttribute('data-theme','dark'); darkToggle.setAttribute('aria-pressed','true'); }
+    if(savedText){ document.body.classList.add('text-xl'); textToggle.setAttribute('aria-pressed','true'); }
+    langSel.value = savedLang; applyLang(savedLang);
+
+    darkToggle.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme')==='dark';
+      root.toggleAttribute('data-theme');
+      if(isDark){ root.removeAttribute('data-theme'); localStorage.setItem('theme','light'); darkToggle.setAttribute('aria-pressed','false'); }
+      else { root.setAttribute('data-theme','dark'); localStorage.setItem('theme','dark'); darkToggle.setAttribute('aria-pressed','true'); }
+    });
+
+    textToggle.addEventListener('click', () => {
+      const large = document.body.classList.toggle('text-xl');
+      localStorage.setItem('bigText', large ? '1' : '0');
+      textToggle.setAttribute('aria-pressed', large ? 'true' : 'false');
+    });
+
+    langSel.addEventListener('change', (e)=>{ localStorage.setItem('lang', e.target.value); applyLang(e.target.value); });
+
+    // Emotions wheel interactions
+    const EMO_INFO = {
+      'Alegría': 'Sensación de bienestar y satisfacción. Ejemplos: reencontrarte con amigos, lograr una meta. Sugerencia: comparte tu alegría con alguien cercano.',
+      'Tristeza': 'Respuesta a una pérdida o decepción. Ejemplos: extrañar a alguien. Sugerencia: permítete sentir y busca apoyo.',
+      'Ira': 'Energía ante una injusticia o límite cruzado. Sugerencia: respira profundo, cuenta hasta 10 y expresa con respeto.',
+      'Miedo': 'Señal de posible peligro o incertidumbre. Sugerencia: distingue entre riesgos reales e imaginados; prepara un plan.',
+      'Sorpresa': 'Reacción ante lo inesperado. Sugerencia: observa tu reacción y adapta tus expectativas.',
+      'Asco': 'Rechazo físico o moral. Sugerencia: identifica el origen y evalúa si te protege o te limita.'
+    };
+
+    $$('.emotion').forEach(btn => btn.addEventListener('click', () => {
+      const name = btn.dataset.emotion;
+      $('#selectedEmotion').innerHTML = name + '<br/><small>' + (STR[langSel.value]['emo.center']) + '</small>';
+      $('#emotionDesc').textContent = EMO_INFO[name] || '';
+    }));
+
+    // Test form -> pie chart
+    let testChart;
+    $('#testForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = {};
+      ['Alegría','Tristeza','Ira','Miedo','Sorpresa','Asco'].forEach(k=>{
+        data[k] = Number(new FormData(e.target).get(k) || 0);
+      });
+      const ctx = $('#testChart').getContext('2d');
+      if(testChart) testChart.destroy();
+      testChart = new Chart(ctx, {
+        type:'pie',
+        data: { labels: Object.keys(data), datasets:[{ data:Object.values(data), backgroundColor:['#ffe26a','#7fb7ff','#ff6b6b','#c7ccd4','#ffb673','#7ee081'] }] },
+        options: { plugins: { legend: { position: 'bottom' } } }
+      });
+      const maxE = Object.entries(data).sort((a,b)=>b[1]-a[1])[0];
+      $('#testSummary').textContent = maxE ? `Emoción predominante: ${maxE[0]} (${maxE[1]}/4)` : '';
+    });
+
+    // Blog search filter
+    $('#postSearch').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      $$('#posts .post').forEach(p => {
+        const tags = (p.dataset.tags||'').toLowerCase();
+        const title = p.querySelector('h4').textContent.toLowerCase();
+        p.style.display = (tags.includes(q) || title.includes(q) || !q) ? '' : 'none';
+      });
+    });
+
+    // Diario emocional – almacenamiento en localStorage
+    const intensity = $('#intensity');
+    const intensityLabel = $('#intensityLabel');
+    const emotionSelect = $('#emotionSelect');
+    const note = $('#note');
+    const customTags = $('#customTags');
+    const history = $('#history');
+    let pieChart, lineChart;
+
+    intensity.addEventListener('input', ()=> intensityLabel.textContent = intensity.value + '/10');
+
+    function getEntries(){ return JSON.parse(localStorage.getItem('emoEntries')||'[]'); }
+    function setEntries(arr){ localStorage.setItem('emoEntries', JSON.stringify(arr)); render(); }
+
+    function saveEntry(){
+      const emotions = [...emotionSelect.selectedOptions].map(o=>o.value);
+      if(!emotions.length) { alert('Selecciona al menos una emoción'); return; }
+      const entry = {
+        date: new Date().toISOString(),
+        emotions,
+        intensity: Number(intensity.value),
+        note: note.value.trim(),
+        tags: (customTags.value||'').split(',').map(t=>t.trim()).filter(Boolean)
+      };
+      const arr = getEntries(); arr.push(entry); setEntries(arr);
+      emotionSelect.selectedIndex = -1; note.value=''; customTags.value='';
+    }
+
+    $('#saveEntry').addEventListener('click', saveEntry);
+
+    function groupCounts(arr){
+      const counts = {};
+      arr.forEach(e => e.emotions.forEach(em => counts[em]=(counts[em]||0)+1));
+      return counts;
+    }
+
+    function tagCounts(arr){
+      const t = {}; arr.forEach(e => e.tags.forEach(tag => t[tag]=(t[tag]||0)+1)); return t;
+    }
+
+    function renderTagCloud(map){
+      const container = $('#tagCloud'); container.innerHTML = '';
+      const max = Math.max(1, ...Object.values(map));
+      Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([word, n])=>{
+        const span = document.createElement('span');
+        const size = 12 + (n/max)*18; // 12–30px
+        span.textContent = word + ' ';
+        span.style.fontSize = size+'px';
+        span.style.fontWeight = 800;
+        span.style.color = 'var(--muted)';
+        container.appendChild(span);
+      });
+    }
+
+    function renderHistory(arr, range='month'){
+      history.innerHTML = '';
+      const now = new Date();
+      const start = new Date(now);
+      if(range==='week') start.setDate(now.getDate()-7); else start.setMonth(now.getMonth()-1);
+      const filtered = arr.filter(e => new Date(e.date) >= start);
+      filtered.slice().reverse().forEach(e=>{
+        const div = document.createElement('div');
+        div.className='card';
+        const d = new Date(e.date);
+        div.innerHTML = `<strong>${d.toLocaleDateString()} – ${e.emotions.join(', ')} (int ${e.intensity})</strong><br><span class="muted">${e.note||''}</span>`;
+        history.appendChild(div);
+      });
+      return filtered;
+    }
+
+    function renderCharts(arr){
+      const counts = groupCounts(arr);
+      const labels = Object.keys(counts);
+      const values = Object.values(counts);
+      const colors = labels.map(l => ({'Alegría':'#ffe26a','Tristeza':'#7fb7ff','Ira':'#ff6b6b','Miedo':'#c7ccd4','Sorpresa':'#ffb673','Asco':'#7ee081','Calma':'#b4f0c8','Estrés':'#f9a8d4'}[l]||'#ddd'));
+
+      if(pieChart) pieChart.destroy();
+      pieChart = new Chart($('#pieEmo').getContext('2d'),{
+        type:'pie', data:{ labels, datasets:[{ data: values, backgroundColor: colors }] }, options:{ plugins:{ legend:{ position:'bottom' } } }
+      });
+
+      // Build time series per emotion (daily average intensity)
+      const byDay = {};
+      arr.forEach(e=>{
+        const day = new Date(e.date).toISOString().slice(0,10);
+        byDay[day] ||= {};
+        e.emotions.forEach(em=>{
+          byDay[day][em] ||= []; byDay[day][em].push(e.intensity);
+        });
+      });
+      const days = Object.keys(byDay).sort();
+      const EMOS = ['Alegría','Tristeza','Ira','Miedo','Sorpresa','Asco','Calma','Estrés'];
+      const datasets = EMOS.map((em,i)=>{
+        const data = days.map(d=>{
+          const arr = byDay[d][em]||[]; return arr.length? arr.reduce((a,b)=>a+b,0)/arr.length : null;
+        });
+        return { label: em, data, spanGaps:true };
+      });
+      if(lineChart) lineChart.destroy();
+      lineChart = new Chart($('#lineEmo').getContext('2d'),{
+        type:'line', data:{ labels: days, datasets }, options:{ responsive:true, plugins:{ legend:{ position:'bottom' } }, scales:{ y:{ suggestedMin:0, suggestedMax:10 } } }
+      });
+    }
+
+    function render(range){
+      const arr = getEntries();
+      const filtered = renderHistory(arr, range);
+      renderCharts(arr);
+      renderTagCloud(tagCounts(arr));
+    }
+
+    $('#viewWeekly').addEventListener('click', ()=> render('week'));
+    $('#viewMonthly').addEventListener('click', ()=> render('month'));
+    $('#clearAll').addEventListener('click', ()=>{ if(confirm('¿Borrar todo el historial?')) { localStorage.removeItem('emoEntries'); render(); }});
+
+    // Initialize render
+    render();
+
+    // Audio controls
+    const fileInput = $('#audioFile'); const player = $('#player');
+    fileInput.addEventListener('change', ()=>{
+      const f = fileInput.files[0]; if(!f) return; player.src = URL.createObjectURL(f); player.play();
+    });
+    $('#playAudio').addEventListener('click', ()=> player.play());
+    $('#pauseAudio').addEventListener('click', ()=> player.pause());
+
+    // Chatbot simple
+    const chatToggle = $('#chatToggle');
+    const chatWindow = $('#chatWindow');
+    const chatClose = $('#chatClose');
+    const chatLog = $('#chatLog');
+    const chatInput = $('#chatInput');
+    const chatSend = $('#chatSend');
+
+    function addMsg(text, who='bot'){
+      const div = document.createElement('div');
+      div.className = 'bubble ' + (who==='user'?'user':'bot');
+      div.textContent = text; chatLog.appendChild(div); chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    const HINTS = [
+      '¿Te gustaría un ejercicio de respiración?',
+      'Puedo sugerir un recurso sobre ansiedad.',
+      'Puedes registrar cómo te sientes en el Emocionómetro.'
+    ];
+
+    function botReply(q){
+      const t = q.toLowerCase();
+      if(t.includes('ansiedad')||t.includes('anxiety')) return 'Prueba la respiración 4-7-8 y una pausa breve. También puedes registrar tu estado en el diario.';
+      if(t.includes('triste')||t.includes('sad')) return 'La tristeza es válida. Escríbete una nota amable y busca apoyo en alguien de confianza.';
+      if(t.includes('ira')||t.includes('enojo')||t.includes('anger')) return 'Antes de responder, respira profundo 10 segundos y escribe qué límite se cruzó.';
+      if(t.includes('miedo')||t.includes('fear')) return 'Haz una lista de “cosas que puedo controlar” y “cosas fuera de mi control”. Empieza por la primera.';
+      return 'Estoy aquí para ayudarte. ' + HINTS[Math.floor(Math.random()*HINTS.length)];
+    }
+
+    chatToggle.addEventListener('click', ()=>{
+      const open = chatWindow.style.display==='flex';
+      chatWindow.style.display = open ? 'none' : 'flex';
+      chatToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      if(!open && chatLog.childElementCount===0){ addMsg('Hola 👋 Soy tu asistente emocional. ¿En qué te ayudo hoy?'); }
+    });
+    chatClose.addEventListener('click', ()=>{ chatWindow.style.display='none'; chatToggle.setAttribute('aria-expanded','false'); });
+    chatSend.addEventListener('click', ()=>{
+      const txt = chatInput.value.trim(); if(!txt) return; addMsg(txt,'user'); chatInput.value=''; setTimeout(()=> addMsg(botReply(txt),'bot'), 300);
+    });
+    chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ chatSend.click(); } });
+  </script>
+</body>
+</html>
